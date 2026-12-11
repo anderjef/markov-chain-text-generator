@@ -55,6 +55,7 @@ h1 {
   font-size: 56px;
   letter-spacing: -1.68px;
   margin: 32px 0;
+  line-height: 75%;
 
   @media (max-width: 1024px) {
     font-size: 36px;
@@ -73,6 +74,27 @@ h2 {
   }
 }
 
+button {
+  font: inherit;
+}
+
+h1, h2, h3, h4 {
+  text-align: left;
+}
+
+input, textarea {
+  font-size: inherit;
+}
+
+label {
+  text-align: left;
+}
+
 p {
   margin: 0;
+  text-align: left;
+}
+
+th {
+  padding: 0.5rem;
 }

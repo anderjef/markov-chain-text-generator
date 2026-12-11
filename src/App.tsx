@@ -283,112 +283,113 @@ function App() {
 
   return (
     <>
-      <form onSubmit={generateNgrams} style={{ display: "flex", flexWrap: "wrap" }}>
-        <div style={{ display: "flex", flex: "1 0 100%", flexWrap: "wrap" }}>
-          {/* TODO: Support file uploading and/or webpage text scraping. */}
-          <label htmlFor="input-text" style={{ flex: "1 0 100%" }}>Input text:</label>
-          {/* A (floored) fifth of the view height is allotted to each of the input text box, the first blend-mode input text box (whether shown or not), the other input form fields, the response visualizer and the list of most common ngrams, and the tabulated output. */}
-          <textarea id="input-text" onChange={(e) => { setInputTextHash(fastHash(e.target.value)); setInputText(e.target.value); }} style={{ boxSizing: "border-box", flex: "1 0 100%", height: "20vh", overflowY: "auto", width: "100%" }} value={inputText} />
+      <h1>Markov-Chain Text Generator</h1>
+
+      <form aria-labelledby="build-generator-heading" onSubmit={generateNgrams} style={{ display: "grid", gridTemplateColumns: "max-content 1fr", marginBottom: "1rem" }}>
+        <h2 id="build-generator-heading">Build generator</h2>
+        {/* TODO: Support file uploading and/or webpage text scraping. */}
+        <label htmlFor="input-text" style={{ gridColumn: "1 / -1" }}>Input text:</label>
+        {/* A fifth of the view height is allotted to each of the input text box, the first blend-mode input text box (whether shown or not), the other input form fields, the response visualizer and the list of most common ngrams, and the tabulated output. */}
+        <textarea id="input-text" onChange={(e) => { setInputTextHash(fastHash(e.target.value)); setInputText(e.target.value); }} style={{ boxSizing: "border-box", gridColumn: "1 / -1", height: "20vh", overflowY: "auto", width: "100%" }} value={inputText} />
+        <div style={{ display: "grid", gridColumn: "1 / -1", gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
           {/* Estimated two bytes per character. */}
-          <p style={{ flex: "1 0 100%" }}>Input-text length underestimate: <output htmlFor="input-text">{inputText.length * 2}</output> bytes</p>
-          <p style={{ flex: "1 0 100%" }}>Input-text ID: <output htmlFor="input-text">{inputTextHash}</output></p>
+          <p style={{ gridColumn: "1", textAlign: "left" }}>Input-text ID: <output htmlFor="input-text">{inputTextHash}</output></p>
+          <p style={{ gridColumn: "2", textAlign: "right" }}>Input-text length underestimate: <output htmlFor="input-text">{inputText.length * 2}</output> bytes</p>
         </div>
-        {/* TODO: Add and remove blend mode buttons (add and remove additional input textareas and weights sliders). */}
-        {/* TODO: Add a toggle for word-based (default) (regex split by \b (and non-empty \A and \z?)) vs character-based ngrams. */}
-        <div style={{ flex: "1 0 100%" }}>
-          <label htmlFor="order">Order:</label>
-          <input id="order" inputMode="numeric" min="1" onChange={(e) => setOrder(Math.floor(Number(e.target.value)))} type="number" value={order} />
-        </div>
-        <div style={{ flex: "1 0 100%" }}>
-          <label htmlFor="next-value-length">Next-value length:</label>
-          {/* A next-value length exceeding the output length cap is technically allowed, but effectively pointless.
-          Even a next-value length exceeding the output length cap minus the order is largely pointless as only sequences of order length will be generated. */}
-          <input id="next-value-length" inputMode="numeric" max={outputLengthCap} min="1" onChange={(e) => setNextValueLength(Math.floor(Number(e.target.value)) > outputLengthCap ? outputLengthCap : Math.floor(Number(e.target.value)))} type="number" value={nextValueLength} />
-        </div>
-        <div style={{ flex: "1 0 100%" }}>
+        <label htmlFor="order" style={{ gridColumn: "1" }}>Order:</label>
+        <input id="order" inputMode="numeric" min="1" onChange={(e) => setOrder(Math.floor(Number(e.target.value)))} style={{ gridColumn: "2" }} type="number" value={order} />
+        <label htmlFor="next-value-length" style={{ gridColumn: "1" }}>Next-value length:</label>
+        {/* A next-value length exceeding the output length cap is technically allowed, but effectively pointless.
+        Even a next-value length exceeding the output length cap minus the order is largely pointless as only sequences of order length will be generated. */}
+        <input id="next-value-length" inputMode="numeric" max={outputLengthCap} min="1" onChange={(e) => setNextValueLength(Math.floor(Number(e.target.value)) > outputLengthCap ? outputLengthCap : Math.floor(Number(e.target.value)))} style={{ gridColumn: "2" }} type="number" value={nextValueLength} />
+        <div style={{ gridColumn: "1 / -1", textAlign: "left" }}>
           <input id="newlines-are-end" onChange={() => setNewlinesAreEnd(previousNewlinesAreEnd => !previousNewlinesAreEnd)} type="checkbox" />
           <label htmlFor="newlines-are-end">Treat line endings as end of generation</label>
         </div>
-        <button style={{ flex: "1 0 100%" }} type="submit">Generate {order}-grams</button>
+        <button style={{ gridColumn: "1 / -1" }} type="submit">Generate {order}-grams</button>
       </form>
 
-      {/* A (floored) fifth of the view height is allotted to each of the input text box, the first blend-mode input text box (whether shown or not), the other input form fields, the response visualizer and the list of most common ngrams, and the tabulated output. */}
-      <div style={{ alignContent: "flex-start", display: "flex", flex: "1 0 100%", flexWrap: "wrap", height: "20vh", overflowY: "auto", width: "100%" }}>
-        <p style={{ flex: "1 0 100%" }}>Input-text ID: <output htmlFor="input-text">{ngramsInputTextHash}</output></p>
-        <p style={{ flex: "1 0 100%" }}>{generatedOrder === null ? "N" : `${generatedOrder}-`}grams size underestimate: <output htmlFor="input-text order next-value-length newlines-are-end">{ngramsSizeEstimate}</output> bytes</p>
-        <p style={{ flex: "1 0 100%" }}>{generatedOrder === null ? "N" : `${generatedOrder}-`}grams generation time: <output htmlFor="input-text order next-value-length newlines-are-end">{ngramsElapsedMilliseconds === null ? "-" : ngramsElapsedMilliseconds?.toFixed(3)}</output> milliseconds</p>
-        
-        <div style={{ flex: "1 0 50%" }}>
+      <h2>Explore outputs</h2>
+      <p>Input-text ID: <output htmlFor="input-text">{ngramsInputTextHash}</output></p>
+      <p>{generatedOrder === null ? "N" : `${generatedOrder}-`}grams size underestimate: <output htmlFor="input-text order next-value-length newlines-are-end">{ngramsSizeEstimate}</output> bytes</p>
+      <p>{generatedOrder === null ? "N" : `${generatedOrder}-`}grams generation time: <output htmlFor="input-text order next-value-length newlines-are-end">{ngramsElapsedMilliseconds === null ? "-" : ngramsElapsedMilliseconds?.toFixed(3)}</output> milliseconds</p>
+
+      {/* A fifth of the view height is allotted to each of the input text box, the first blend-mode input text box (whether shown or not), the other input form fields, the response visualizer and the list of most common ngrams, and the tabulated output. */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: "minmax(0, 1fr)", height: "20vh", width: "100%" }}>
+        <div style={{ display: "flex", flexDirection: "column", gridColumn: "1", minHeight: 0 }}>
+          <h3>Response visualizer</h3>
           {/* TODO: Indicate that the response visualizer requires ngrams to have been generated beforehand. */}
-          <label htmlFor="response-visualizer" style={{ textWrap: "nowrap" }}>Response visualizer:</label>
           <textarea disabled={Object.keys(ngrams).length === 0} id="response-visualizer" onChange={(e) => listNextValues(e.target.value)} style={{ boxSizing: "border-box", fieldSizing: "content", overflowY: "auto", width: "100%" }} />
-          <table style={{ margin: "0 auto" }}>
-            {/* TODO: Sticky headers. */}
-            <thead>
-              <tr>
-                {/* TODO: Better delineate header cells. */}
-                <th style={{ textAlign: "left" }}>Next value</th>
-                <th style={{ textAlign: "right" }}>Odds</th>
-              </tr>
-            </thead>
-            <tbody>
-              {nextValueOptions.map(nextValueOption => (
-                <tr key={nextValueOption.key}>
-                  {/* TODO: Perhaps more clearly indicate that a next value with length less than the (configured) next-value length indicates the end of generation. */}
-                  <td style={{ textAlign: "left" }}><textarea readOnly={true} style={{ boxSizing: "border-box", fieldSizing: "content", resize: "none" }} value={nextValueOption.nextValue} /></td>
-                  <td style={{ textAlign: "right" }}>{`${nextValueOption.occurrencesPercent}%`}</td>
+          <div style={{ flex: "1 1 0", minHeight: 0, overflowY: "auto" }}>
+            <table>
+              {/* TODO: Consider sticky headers. */}
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left" }}>Next value</th>
+                  <th style={{ textAlign: "right" }}>Odds</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {nextValueOptions.map(nextValueOption => (
+                  <tr key={nextValueOption.key}>
+                    {/* TODO: Perhaps more clearly indicate that a next value with length less than the (configured) next-value length indicates the end of generation. */}
+                    <td style={{ textAlign: "left" }}><textarea readOnly={true} style={{ boxSizing: "border-box", fieldSizing: "content", resize: "none" }} value={nextValueOption.nextValue} /></td>
+                    <td style={{ textAlign: "right" }}>{`${nextValueOption.occurrencesPercent}%`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
         
-        <div style={{ flex: "1 0 50%" }}>
-          {/* TODO: Indicate that the list(/table) of most common ngrams requires ngrams to have been generated beforehand. */}
-          <table style={{ margin: "0 auto" }}>
-            {/* TODO: Sticky headers (and perhaps caption). */}
-            <caption style={{ textWrap: "nowrap" }}>Most common {generatedOrder === null ? "n" : `${generatedOrder}-`}grams:</caption>
-            <thead>
-              <tr>
-                {/* TODO: Better delineate header cells. */}
-                <th style={{ textAlign: "right" }}>#</th>
-                <th style={{ textAlign: "left" }}>{generatedOrder === null ? "N" : `${generatedOrder}-`}gram</th>
-                <th style={{ textAlign: "right" }}>Odds</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ngramByOccurrencesPercent.map((ngramAndOccurrencesPercent, index) => (
-                <tr key={index}>
-                  <td style={{ textAlign: "right" }}>{index + 1}.</td>
-                  {/* TODO: Perhaps more clearly indicate that a next value with length less than the (configured) next-value length indicates the end of generation. */}
-                  <td style={{ textAlign: "left" }}><textarea readOnly={true} style={{ boxSizing: "border-box", fieldSizing: "content", resize: "none" }} value={ngramAndOccurrencesPercent[0]} /></td>
-                  <td style={{ textAlign: "right" }}>{`${ngramAndOccurrencesPercent[1]}%`}</td>
+        <div style={{ display: "flex", flexDirection: "column", gridColumn: "2", minHeight: 0 }}>
+          <h3 id="most-common-ngrams-heading">Most common {generatedOrder === null ? "n" : `${generatedOrder}-`}grams</h3>
+          <div style={{ flex: "1 1 0", minHeight: 0, overflowY: "auto" }}>
+            {/* TODO: Indicate that the list(/table) of most common ngrams requires ngrams to have been generated beforehand. */}
+            <table aria-labelledby="most-common-ngrams-heading">
+              {/* TODO: Consider sticky headers. */}
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "right" }}>#</th>
+                  <th style={{ textAlign: "left" }}>{generatedOrder === null ? "N" : `${generatedOrder}-`}gram</th>
+                  <th style={{ textAlign: "right" }}>Odds</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ngramByOccurrencesPercent.map((ngramAndOccurrencesPercent, index) => (
+                  <tr key={index}>
+                    <td style={{ textAlign: "right" }}>{index + 1}.</td>
+                    {/* TODO: Perhaps more clearly indicate that a next value with length less than the (configured) next-value length indicates the end of generation. */}
+                    <td style={{ textAlign: "left" }}><textarea readOnly={true} style={{ boxSizing: "border-box", fieldSizing: "content", resize: "none" }} value={ngramAndOccurrencesPercent[0]} /></td>
+                    <td style={{ textAlign: "right" }}>{`${ngramAndOccurrencesPercent[1]}%`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <form onSubmit={generateText} style={{ display: "flex", flexWrap: "wrap" }}>
-        <div style={{ flex: "1 0 100%" }}>
-          <label htmlFor="output-length-cap">Output length cap:</label>
+      <h3>Text generator</h3>
+      <form onSubmit={generateText} style={{ display: "grid", gridTemplateColumns: "max-content 1fr" }}>
+        <label htmlFor="output-length-cap" style={{ gridColumn: "1" }}>Output length cap:</label>
+        <div style={{ gridColumn: "2", textAlign: "left" }}>
           <input id="output-length-cap" inputMode="numeric" min="0" onChange={(e) => setOutputLengthCap(Math.floor(Number(e.target.value)))} type="number" value={outputLengthCap} />
-          {expectedAverageOutputLength === null ? <span></span> : <span>(Without the cap, output text is expected to have an average length of <output htmlFor="input-text order next-value-length output-length-cap newlines-are-end">{Math.round(expectedAverageOutputLength)}</output>.)</span>}
+          {expectedAverageOutputLength !== null && <span>(With no cap, output text is expected to have an average length of <output htmlFor="input-text order next-value-length output-length-cap newlines-are-end">{Math.round(expectedAverageOutputLength)}</output>.)</span>}
         </div>
-        <div style={{ flex: "1 0 100%" }}>
+        <div style={{ gridColumn: "1 / -1", textAlign: "left" }}>
           <input id="random-start" onChange={() => setStartRandom(previousStartRandom => !previousStartRandom)} type="checkbox" />
-          <label htmlFor="random-start" style={{ flex: "1 0 100%" }}>Start with a random {generatedOrder === null ? "n" : `${generatedOrder}-`}gram</label>
+          <label htmlFor="random-start">Start with a random {generatedOrder === null ? "n" : `${generatedOrder}-`}gram</label>
         </div>
-        <button disabled={Object.keys(ngrams).length === 0} style={{ flex: "1 0 100%" }} type="submit">Generate text</button>
-        {/* A (floored) fifth of the view height is allotted to each of the input text box, the first blend-mode input text box (whether shown or not), the other input form fields, the response visualizer and the list of most common ngrams, and the tabulated output. */}
-        <div style={{ flex: "1 0 100%", height: "20vh", overflowY: "auto", width: "100%" }}>
-          <table style={{ margin: "0 auto" }}>
-            {/* TODO: Sticky headers (and perhaps caption). */}
-            <caption style={{ textWrap: "nowrap" }}>Generated texts:</caption>
+        <button disabled={Object.keys(ngrams).length === 0} style={{ gridColumn: "1 / -1" }} type="submit">Generate text</button>
+        
+        <h4 id="generated-texts-heading" style={{ gridColumn: "1 / -1" }}>Generated texts</h4>
+        {/* A fifth of the view height is allotted to each of the input text box, the first blend-mode input text box (whether shown or not), the other input form fields, the response visualizer and the list of most common ngrams, and the tabulated output. */}
+        <div style={{ gridColumn: "1 / -1", height: "20vh", overflowY: "auto", width: "100%" }}>
+          <table aria-labelledby="generated-texts-heading">
+            {/* TODO: Consider sticky headers. */}
             <thead>
               <tr>
-                {/* TODO: Better delineate header cells. */}
                 <th style={{ textAlign: "right" }}>#</th>
                 <th style={{ textAlign: "right" }}>Order</th>
                 <th style={{ textAlign: "right" }}>Next-value length</th>
@@ -422,7 +423,7 @@ function App() {
             </tbody>
           </table>
         </div>
-        <button disabled={outputs.length === 0} onClick={clearGeneratedTexts} style={{ flex: "1 0 100%" }} type="button">Clear generated texts</button>
+        <button disabled={outputs.length === 0} onClick={clearGeneratedTexts} style={{ gridColumn: "1 / -1" }} type="button">Clear generated texts</button>
       </form>
     </>
   );
