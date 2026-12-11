@@ -334,7 +334,7 @@ function App() {
                   <tr key={nextValueOption.key}>
                     {/* TODO: Perhaps more clearly indicate that a next value with length less than the (configured) next-value length indicates the end of generation. */}
                     <td style={{ textAlign: "left" }}><textarea readOnly={true} style={{ boxSizing: "border-box", fieldSizing: "content", resize: "none" }} value={nextValueOption.nextValue} /></td>
-                    <td style={{ textAlign: "right" }}>{`${nextValueOption.occurrencesPercent}%`}</td>
+                    <td style={{ textAlign: "right" }}>{`${nextValueOption.occurrencesPercent.toFixed(8)}%`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -361,7 +361,7 @@ function App() {
                     <td style={{ textAlign: "right" }}>{index + 1}.</td>
                     {/* TODO: Perhaps more clearly indicate that a next value with length less than the (configured) next-value length indicates the end of generation. */}
                     <td style={{ textAlign: "left" }}><textarea readOnly={true} style={{ boxSizing: "border-box", fieldSizing: "content", resize: "none" }} value={ngramAndOccurrencesPercent[0]} /></td>
-                    <td style={{ textAlign: "right" }}>{`${ngramAndOccurrencesPercent[1]}%`}</td>
+                    <td style={{ textAlign: "right" }}>{`${ngramAndOccurrencesPercent[1].toFixed(8)}%`}</td>
                   </tr>
                 ))}
               </tbody>
