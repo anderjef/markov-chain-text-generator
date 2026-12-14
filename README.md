@@ -3,6 +3,10 @@
 Markov-Chain Text Generator generates configurable text sequences using text-based Markov chains.  
 Start date: 2026-12-03  
 
+## Demo
+
+![Sample screenshot](sample-screenshot.png)
+
 ## Installation
 
 Open the repository with the editor of your choice, or skip installation altogether by visiting [the deployed version](https://anderjef.github.io/markov-chain-text-generator/).
